@@ -1,0 +1,5670 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020912">
+
+<title>SocialPulse AI – Social Media Analytics</title>
+
+<link rel="icon" type="image/png" href="/socialpulse-logo.png">
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+
+<style>
+
+/* =========================================================
+   STARTUP LOADER
+========================================================= */
+
+#sp-loader{
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:22px;
+    background:
+        radial-gradient(
+            circle at center,
+            #08384a 0%,
+            #04131f 42%,
+            #020912 100%
+        );
+    opacity:1;
+    visibility:visible;
+    transition:opacity .25s ease,visibility .25s ease;
+}
+
+#sp-loader.sp-loader-hide{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+}
+
+.sp-loader-logo{
+    width:115px;
+    height:115px;
+    object-fit:contain;
+    border-radius:24px;
+    filter:drop-shadow(0 0 24px rgba(0,220,255,.45));
+    animation:sp-logo-pulse 1.8s ease-in-out infinite;
+}
+
+.sp-loader-title{
+    margin:0;
+    color:#e6f7fb;
+    font-size:clamp(1.35rem,4vw,2rem);
+    font-weight:700;
+    letter-spacing:.04em;
+}
+
+.sp-loader-subtitle{
+    margin:-12px 0 0;
+    color:#8fb3c4;
+    font-size:.85rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+}
+
+.sp-loader-bar{
+    width:min(220px,55vw);
+    height:3px;
+    overflow:hidden;
+    border-radius:99px;
+    background:rgba(255,255,255,.12);
+}
+
+.sp-loader-bar::after{
+    content:"";
+    display:block;
+    width:45%;
+    height:100%;
+    border-radius:inherit;
+    background:linear-gradient(
+        90deg,
+        transparent,
+        #25d9ff,
+        #fff,
+        transparent
+    );
+    animation:sp-loader-slide 1.15s ease-in-out infinite;
+}
+
+@keyframes sp-logo-pulse{
+    0%,100%{
+        transform:scale(1);
+        filter:drop-shadow(0 0 18px rgba(0,220,255,.35))
+    }
+
+    50%{
+        transform:scale(1.06);
+        filter:drop-shadow(0 0 34px rgba(0,220,255,.7))
+    }
+}
+
+@keyframes sp-loader-slide{
+    from{transform:translateX(-150%)}
+    to{transform:translateX(330%)}
+}
+
+
+/* =========================================================
+   MAIN DESIGN
+========================================================= */
+
+:root{
+    --bg:#020912;
+    --mut:#8fb3c4;
+    --txt:#e6f7fb;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+    scroll-padding-top:100px;
+}
+
+body{
+    position:relative;
+    isolation:isolate;
+    margin:0;
+
+    background:
+        linear-gradient(
+            145deg,
+            #061322 0%,
+            #020912 48%,
+            #071526 100%
+        );
+
+    background-size:180% 180%;
+    animation:none;
+
+    color:var(--txt);
+    font-family:
+        Inter,
+        system-ui,
+        -apple-system,
+        "Segoe UI",
+        sans-serif;
+
+    overflow-x:hidden;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    pointer-events:none;
+
+    background:
+        radial-gradient(
+            ellipse at 78% 8%,
+            #087e9d45,
+            transparent 34%
+        ),
+        radial-gradient(
+            ellipse at 8% 35%,
+            #2544a333,
+            transparent 38%
+        ),
+        radial-gradient(
+            ellipse at 82% 82%,
+            #0c766739,
+            transparent 34%
+        ),
+        radial-gradient(
+            circle,
+            #8ceaff65 1px,
+            transparent 1.6px
+        ),
+        radial-gradient(
+            circle,
+            #8ceaff40 1px,
+            transparent 1.7px
+        ),
+        linear-gradient(
+            #72d5ff08 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            #72d5ff08 1px,
+            transparent 1px
+        );
+
+    background-size:
+        130% 130%,
+        140% 140%,
+        135% 135%,
+        113px 113px,
+        173px 173px,
+        48px 48px,
+        48px 48px;
+
+    background-position:
+        0 0,
+        100% 20%,
+        40% 100%,
+        20px 35px,
+        75px 12px,
+        0 0,
+        0 0;
+
+    animation:none;
+}
+
+body::after{
+    content:"";
+    position:fixed;
+    inset:-45%;
+    z-index:-2;
+    pointer-events:none;
+
+    background:
+        conic-gradient(
+            from 20deg at 50% 50%,
+            transparent 0deg,
+            #0ea5e91c 55deg,
+            transparent 115deg,
+            #8b5cf61c 185deg,
+            transparent 245deg,
+            #14b8a61c 310deg,
+            transparent 360deg
+        );
+
+    filter:blur(45px);
+    opacity:.65;
+
+    animation:none;
+}
+
+.ambient{
+    position:fixed;
+    z-index:-1;
+    pointer-events:none;
+
+    width:25rem;
+    height:25rem;
+
+    border-radius:50%;
+    filter:blur(45px);
+    opacity:.13;
+
+    animation:none;
+}
+
+.ambient.a{
+    top:8%;
+    right:-10rem;
+    background:#06b6d4;
+}
+
+.ambient.b{
+    bottom:4%;
+    left:-12rem;
+    background:#6366f1;
+    animation-delay:-7s;
+}
+
+.ambient.c{
+    top:45%;
+    left:38%;
+    width:19rem;
+    height:19rem;
+    background:#14b8a6;
+    opacity:.09;
+    animation-delay:-11s;
+}
+
+
+.grad{
+    background:
+        linear-gradient(
+            90deg,
+            #38bdf8,
+            #22d3ee,
+            #2dd4bf
+        );
+
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.pn{
+    background:
+        linear-gradient(
+            145deg,
+            #0c2036e8,
+            #071424ed
+        );
+
+    border:1px solid #20516a99;
+    border-radius:16px;
+    padding:16px;
+
+    box-shadow:
+        0 12px 34px -24px #22d3ee,
+        inset 0 1px #b9f5ff0a;
+
+    backdrop-filter:blur(8px);
+
+    transition:
+        transform .3s,
+        border-color .3s,
+        box-shadow .3s;
+}
+
+.pn:hover{
+    transform:translateY(-2px);
+    border-color:#22d3ee88;
+
+    box-shadow:
+        0 16px 38px -24px #22d3ee66,
+        inset 0 1px #b9f5ff12;
+}
+
+.pt{
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:8px;
+}
+
+.btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+
+    background:
+        linear-gradient(
+            100deg,
+            #0891b2,
+            #22d3ee 60%,
+            #2dd4bf
+        );
+
+    color:#03131f;
+    font-weight:700;
+
+    border-radius:10px;
+    padding:9px 16px;
+
+    transition:.3s;
+
+    box-shadow:
+        0 8px 24px -10px #22d3ee;
+
+    cursor:pointer;
+}
+
+.btn:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.1);
+}
+
+.sel{
+    background:#08192be8;
+    border:1px solid #20516a;
+    border-radius:10px;
+    padding:7px 11px;
+
+    font-size:12px;
+    color:var(--txt);
+
+    backdrop-filter:blur(6px);
+}
+
+.icon{
+    display:inline-block;
+    flex:none;
+    vertical-align:middle;
+}
+
+.icon-button{
+    width:38px;
+    height:38px;
+
+    display:grid;
+    place-items:center;
+
+    border:1px solid #20516a;
+    border-radius:12px;
+
+    background:#0a1b2dcc;
+    color:#a5f3fc;
+
+    transition:.25s;
+    cursor:pointer;
+}
+
+.icon-button:hover{
+    color:#fff;
+    border-color:#22d3ee;
+    background:#0e3548;
+    transform:translateY(-2px);
+}
+
+.metric-icon{
+    width:48px;
+    height:48px;
+
+    border-radius:15px;
+
+    display:grid;
+    place-items:center;
+    flex:none;
+
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff12,
+            #ffffff04
+        );
+
+    box-shadow:
+        inset 0 1px #ffffff18,
+        0 8px 20px -12px currentColor;
+}
+
+.float-icon{
+    animation:icon-float 4s ease-in-out infinite;
+}
+
+.metric-icon svg{
+    filter:drop-shadow(0 0 7px currentColor);
+}
+
+.brand-mark{
+    width:42px;
+    height:42px;
+    margin:0 auto 6px;
+
+    display:grid;
+    place-items:center;
+
+    border:1px solid #ffffff24;
+    border-radius:14px;
+
+    color:#fff;
+
+    box-shadow:
+        0 8px 20px -12px currentColor,
+        inset 0 1px #ffffff30;
+}
+
+.brand-mark svg{
+    width:29px;
+    height:29px;
+}
+
+.upload-symbol{
+    width:66px;
+    height:66px;
+    margin:auto;
+
+    display:grid;
+    place-items:center;
+
+    border:1px solid #22d3ee66;
+    border-radius:22px;
+
+    background:
+        radial-gradient(
+            circle at 35% 25%,
+            #22d3ee35,
+            #0b2034
+        );
+
+    box-shadow:
+        0 12px 32px -16px #22d3ee;
+
+    color:#67e8f9;
+}
+
+.drop{
+    background:
+        linear-gradient(
+            145deg,
+            #0a213633,
+            #07152466
+        );
+}
+
+.drop.on{
+    background:#22d3ee14;
+    border-color:#22d3ee;
+}
+
+.sec{
+    opacity:0;
+    transform:translateY(40px);
+    transition:
+        opacity .9s,
+        transform .9s cubic-bezier(.2,.7,.2,1);
+}
+
+.sec.in{
+    opacity:1;
+    transform:none;
+}
+
+.step{
+    width:46px;
+    height:46px;
+
+    border-radius:50%;
+    border:2px solid #22d3ee;
+
+    display:grid;
+    place-items:center;
+
+    font-weight:700;
+    color:#67e8f9;
+
+    box-shadow:
+        0 0 18px #22d3ee88;
+
+    animation:ping2 2.2s infinite;
+}
+
+.globe{
+    width:130px;
+    height:130px;
+
+    border-radius:50%;
+    position:relative;
+
+    background:
+        radial-gradient(
+            circle at 35% 30%,
+            #22d3ee55,
+            #0a3a52 45%,
+            #041524 75%
+        );
+
+    border:1px solid #22d3ee66;
+
+    box-shadow:
+        0 0 40px -8px #22d3ee;
+
+    animation:float 5s ease-in-out infinite;
+}
+
+.globe .platform-mark{
+    position:absolute;
+
+    width:34px;
+    height:34px;
+
+    border:1px solid #ffffff3b;
+    border-radius:11px;
+
+    display:grid;
+    place-items:center;
+
+    color:#fff;
+
+    box-shadow:
+        0 5px 16px #02091288;
+}
+
+.platform-mark svg{
+    width:21px;
+    height:21px;
+    display:block;
+}
+
+.platform-float{
+    animation:platform-float 3.6s ease-in-out infinite;
+}
+
+.influence-brand{
+    width:48px;
+    height:48px;
+
+    display:grid;
+    place-items:center;
+
+    border-radius:50%;
+
+    box-shadow:
+        0 7px 20px -8px currentColor;
+}
+
+.influence-brand svg{
+    width:26px;
+    height:26px;
+}
+
+.ln{
+    stroke-dasharray:1;
+    stroke-dashoffset:1;
+}
+
+.in .ln{
+    animation:dr 2s ease-out forwards;
+}
+
+.dn{
+    opacity:0;
+    transition:opacity 1s .3s;
+}
+
+.in .dn{
+    opacity:1;
+}
+
+.hb{
+    transform-origin:left;
+    transform:scaleX(0);
+
+    transition:
+        transform 1.3s cubic-bezier(.2,.7,.2,1);
+}
+
+.in .hb{
+    transform:none;
+}
+
+.vb{
+    transform-origin:bottom;
+    transform:scaleY(0);
+
+    transition:
+        transform 1.3s cubic-bezier(.2,.7,.2,1);
+}
+
+.in .vb{
+    transform:none;
+}
+
+.dot{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+
+    font-size:11px;
+    color:#6f93a5;
+
+    transition:.3s;
+}
+
+.dot b{
+    width:7px;
+    height:7px;
+
+    border-radius:50%;
+    background:#155e75;
+
+    transition:.3s;
+}
+
+.dot.on,
+.dot:hover{
+    color:#67e8f9;
+}
+
+.dot.on b{
+    background:#22d3ee;
+    box-shadow:0 0 10px #22d3ee;
+    transform:scale(1.5);
+}
+
+.ok{
+    color:#2dd4bf;
+}
+
+.bad{
+    color:#f87171;
+}
+
+.pu{
+    animation:pu 2.4s ease-in-out infinite;
+}
+
+.hidden-section{
+    display:none !important;
+}
+
+.mapping-row{
+    display:grid;
+    grid-template-columns:170px 1fr;
+    gap:12px;
+    align-items:center;
+    padding:8px 0;
+}
+
+.mapping-label{
+    font-size:12px;
+    color:#c9e8f2;
+}
+
+.other-box{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.other-item{
+    display:flex;
+    align-items:center;
+    gap:6px;
+
+    padding:7px 9px;
+
+    border:1px solid #20516a;
+    border-radius:8px;
+
+    background:#071827;
+
+    font-size:11px;
+    color:#9fc3d0;
+}
+
+.other-item input{
+    accent-color:#22d3ee;
+}
+
+.report-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+}
+
+@media(max-width:700px){
+
+    .mapping-row{
+        grid-template-columns:1fr;
+        gap:5px;
+    }
+
+    .report-row{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+}
+
+@keyframes dr{
+    to{
+        stroke-dashoffset:0
+    }
+}
+
+@keyframes float{
+    50%{
+        transform:translateY(-10px)
+    }
+}
+
+@keyframes icon-float{
+    0%,100%{
+        transform:translateY(0)
+    }
+
+    50%{
+        transform:translateY(-5px)
+    }
+}
+
+@keyframes platform-float{
+    0%,100%{
+        transform:translateY(0) scale(1)
+    }
+
+    50%{
+        transform:translateY(-7px) scale(1.06)
+    }
+}
+
+@keyframes ambient-drift{
+    to{
+        transform:translate3d(3rem,-2rem,0) scale(1.12)
+    }
+}
+
+@keyframes base-shift{
+    0%{
+        background-position:0% 20%
+    }
+
+    100%{
+        background-position:100% 80%
+    }
+}
+
+@keyframes backdrop-drift{
+    0%{
+        background-position:
+            0 0,
+            100% 20%,
+            40% 100%,
+            20px 35px,
+            75px 12px,
+            0 0,
+            0 0
+    }
+
+    100%{
+        background-position:
+            8% 12%,
+            84% 4%,
+            55% 84%,
+            55px 75px,
+            130px 68px,
+            24px 30px,
+            24px 30px
+    }
+}
+
+@keyframes aurora-turn{
+    to{
+        transform:rotate(360deg)
+    }
+}
+
+@keyframes pu{
+    50%{
+        opacity:.5;
+        transform:scale(1.25)
+    }
+}
+
+#toast{
+    position:fixed;
+    left:50%;
+    bottom:28px;
+
+    transform:translate(-50%,80px);
+
+    background:#06253a;
+    border:1px solid #22d3ee;
+
+    padding:10px 18px;
+
+    border-radius:999px;
+
+    font-size:13px;
+
+    transition:.4s;
+
+    z-index:9999;
+
+    box-shadow:
+        0 0 30px -6px #22d3ee;
+}
+
+#toast.show{
+    transform:translate(-50%,0);
+}
+
+@media(prefers-reduced-motion:reduce){
+
+    *{
+        animation:none !important;
+        transition:none !important;
+    }
+
+    .sec{
+        opacity:1;
+        transform:none;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+<!-- =========================================================
+     LOADER
+========================================================= -->
+
+<div id="sp-loader" aria-label="Loading SocialPulse AI">
+
+    <img
+        class="sp-loader-logo"
+        src="/socialpulse-logo.png"
+        alt="SocialPulse AI"
+    >
+
+    <h1 class="sp-loader-title">
+        SocialPulse AI
+    </h1>
+
+    <p class="sp-loader-subtitle">
+        Social Media Analytics
+    </p>
+
+    <div
+        class="sp-loader-bar"
+        aria-hidden="true"
+    ></div>
+
+</div>
+
+
+<!-- =========================================================
+     BACKGROUND
+========================================================= -->
+
+
+<div class="ambient a"></div>
+<div class="ambient b"></div>
+<div class="ambient c"></div>
+
+
+<!-- =========================================================
+     HEADER
+========================================================= -->
+
+<header
+    class="sticky top-0 z-40 h-[88px] md:h-[112px]
+           flex items-center gap-3 px-4 md:px-10
+           border-b border-cyan-900/50
+           bg-[#030c18]/90 backdrop-blur"
+>
+
+    <a
+        href="#upload"
+        onclick="showUploadSection()"
+        aria-label="SocialPulse home"
+        class="flex items-center justify-center
+               w-[112px] h-[78px]
+               md:w-[144px] md:h-[102px]
+               shrink-0 transition hover:scale-[1.02]"
+    >
+
+        <img
+            src="/socialpulse-logo.png"
+            alt="SocialPulse AI"
+            class="w-full h-full object-contain"
+        >
+
+    </a>
+
+
+    <label class="relative hidden sm:block w-64 ml-4">
+
+        <svg
+            class="icon absolute left-3 top-1/2
+                   -translate-y-1/2 text-cyan-300"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+        >
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m16 16 4 4"/>
+        </svg>
+
+        <input
+            class="sel w-full pl-9"
+            placeholder="Search social media data..."
+        >
+
+    </label>
+
+
+    <div class="flex-1"></div>
+
+
+    <!-- LIVE DATE + TIME + DOWNLOAD PDF REPORT BUTTON -->
+
+    <div class="flex items-center gap-3">
+        <div class="sel hidden md:flex items-center gap-2">
+
+            <svg
+                class="icon text-cyan-300"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+            >
+                <rect
+                    x="3"
+                    y="5"
+                    width="18"
+                    height="16"
+                    rx="2"
+                />
+
+                <path d="M16 3v4M8 3v4M3 10h18"/>
+            </svg>
+
+            <span id="current-date-time">
+                Loading...
+            </span>
+
+        </div>
+
+        <button
+            class="btn text-xs hidden"
+            id="downloadPdfHeaderBtn"
+            onclick="downloadCurrentReportPDF()"
+        >
+        
+            Download PDF Report
+        </button>
+    </div>
+
+
+    <button
+        aria-label="Notifications"
+        onclick="toast('No new notifications')"
+        class="icon-button ml-2"
+    >
+
+        <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+        >
+            <path
+                d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"
+            />
+        </svg>
+
+    </button>
+
+</header>
+
+
+<!-- =========================================================
+     NAV DOTS
+========================================================= -->
+
+<nav
+    id="dots"
+    class="hidden md:flex fixed right-4 top-1/2
+           -translate-y-1/2 z-40 flex-col gap-3"
+>
+</nav>
+
+
+<!-- =========================================================
+     MAIN
+========================================================= -->
+
+<main
+    id="app"
+    class="max-w-[1500px] mx-auto
+           px-4 md:px-10 md:pr-28 pb-16"
+>
+</main>
+
+
+<!-- =========================================================
+     TOAST
+========================================================= -->
+
+<div id="toast"></div>
+
+
+<!-- =========================================================
+     SAVED REPORT MODAL
+========================================================= -->
+
+<div
+    id="reports-modal"
+    class="fixed inset-0 z-50 hidden
+           bg-[#020912]/90 backdrop-blur
+           overflow-y-auto p-4 md:p-10"
+>
+
+    <div
+        class="max-w-4xl mx-auto
+               bg-[#071524]
+               border border-cyan-900/70
+               rounded-2xl p-6
+               shadow-[0_0_40px_-10px_rgba(34,211,238,0.2)]
+               mt-[80px]"
+    >
+
+        <div
+            class="flex justify-between items-center
+                   mb-6 border-b border-cyan-900/50 pb-4"
+        >
+
+            <div>
+
+                <h2 class="text-2xl font-bold text-cyan-300">
+                    Saved Reports
+                </h2>
+
+                <p class="text-xs text-[var(--mut)]">
+                    Previously analyzed social media datasets
+                </p>
+
+            </div>
+
+            <button
+                onclick="closeReports()"
+                class="icon-button font-bold text-lg"
+                aria-label="Close reports"
+            >
+                ✕
+            </button>
+
+        </div>
+
+
+        <div
+            id="reports-list"
+            class="space-y-4"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   BASIC HELPERS
+========================================================= */
+
+const $ = id => document.getElementById(id);
+
+function getSessionId() {
+    let sessionId = sessionStorage.getItem("sp_session_id");
+    if (!sessionId) {
+        // Fallback for crypto.randomUUID() if browser doesn't support it
+        sessionId = crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).substr(2, 9) + '-' + Date.now();
+        sessionStorage.setItem("sp_session_id", sessionId);
+    }
+    return sessionId;
+}
+
+function toast(message){
+
+    const t = $('toast');
+
+    if(!t) return;
+
+    t.textContent = message;
+
+    t.classList.add('show');
+
+    clearTimeout(t.__timer);
+
+    t.__timer = setTimeout(
+        () => t.classList.remove('show'),
+        2600
+    );
+}
+
+
+const INSIGHT_COLORS = {
+    good:'#34d399',
+    warn:'#fbbf24',
+    info:'#22d3ee',
+    note:'#94a3b8'
+};
+
+
+function insightPanel(data){
+
+    const items = Array.isArray(data.insights)
+        ? data.insights
+        : [];
+
+    if(!items.length){
+        return pn(
+            'Key Insights',
+            `
+            <div class="text-xs text-[var(--mut)]">
+                No insights available for this section.
+            </div>
+            `
+        );
+    }
+
+    return pn(
+        'Key Insights',
+        `
+        <ul class="space-y-2 text-xs leading-relaxed">
+
+            ${
+                items.map(x => `
+                    <li class="flex gap-2">
+
+                        <i
+                            class="w-2 h-2 rounded-full mt-1.5 shrink-0"
+                            style="background:${
+                                INSIGHT_COLORS[x.level] ||
+                                INSIGHT_COLORS.info
+                            }"
+                        ></i>
+
+                        <span
+                            class="${
+                                x.level === 'note'
+                                    ? 'text-[var(--mut)]'
+                                    : ''
+                            }"
+                        >
+                            ${escapeHtml(x.text)}
+                        </span>
+
+                    </li>
+                `).join('')
+            }
+
+        </ul>
+
+        <div class="mt-3 text-[10px] text-[var(--mut)]">
+            Generated from this report's statistics using fixed rules.
+            No external AI service is used.
+        </div>
+        `
+    );
+}
+
+
+async function generateInsight(section,button){
+
+    const box = $('insight-' + section);
+
+    if(!box){
+        return;
+    }
+
+    if(!currentReportId){
+        toast('Run an analysis first.');
+        return;
+    }
+
+    const original = button.innerHTML;
+
+    button.disabled = true;
+
+    button.innerHTML =
+        `${I('sparkles',15)} Generating...`;
+
+    try{
+
+        const response = await fetch(
+            `/api/reports/${encodeURIComponent(
+                currentReportId
+            )}/insights/${encodeURIComponent(section)}`,
+            {
+                headers:{
+                    'session-id': getSessionId()
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if(!response.ok){
+            throw new Error(
+                data.detail ||
+                'Could not generate insight.'
+            );
+        }
+
+        box.innerHTML = insightPanel(data);
+
+    }catch(error){
+
+        box.innerHTML = pn(
+            'Key Insights',
+            `
+            <div class="text-xs bad">
+                ${escapeHtml(
+                    error.message ||
+                    'Could not generate insight.'
+                )}
+            </div>
+            `
+        );
+
+    }finally{
+
+        box.classList.remove('hidden');
+
+        button.disabled = false;
+        button.innerHTML = original;
+    }
+}
+
+
+let currentTimeline = null;
+let currentDateMapped = false;
+
+
+function noTimeNote(){
+
+    return `
+        <div
+            class="text-xs text-[var(--mut)]
+                   py-8 text-center"
+        >
+            ${
+                currentDateMapped
+                ?
+                `Activity over time can't be shown: the mapped
+                 date column has no values that could be read
+                 as dates.`
+                :
+                `Activity over time needs a Date / Time column.
+                 Map one when uploading to see it.`
+            }
+        </div>
+    `;
+}
+
+
+function timeChart(labels, series){
+
+    if(!labels.length){
+        return noTimeNote();
+    }
+
+    const W = 600;
+    const H = 220;
+    const L = 40;
+    const B = 28;
+    const T = 8;
+
+    const max = Math.max(
+        ...series.flatMap(x => x.values),
+        1
+    ) * 1.1;
+
+    const X = i =>
+        L +
+        i *
+        (W-L-8) /
+        Math.max(labels.length-1,1);
+
+    const Y = v =>
+        T +
+        (H-T-B) *
+        (1-v/max);
+
+    let svg = '';
+
+    for(let k=0;k<=4;k++){
+
+        const y =
+            T + (H-T-B) * k / 4;
+
+        svg += `
+            <line
+                x1="${L}" x2="${W-8}"
+                y1="${y}" y2="${y}"
+                stroke="#164e63"
+                stroke-opacity=".6"
+            />
+            <text
+                x="${L-6}" y="${y+3}"
+                text-anchor="end"
+                fill="#7fa3b5"
+                font-size="10"
+            >
+                ${formatNumber(Math.round(max*(1-k/4)))}
+            </text>
+        `;
+    }
+
+    // about 6 evenly spaced x-axis labels
+    const tickCount = Math.min(labels.length, 6);
+
+    for(let k=0;k<tickCount;k++){
+
+        const i = tickCount === 1
+            ? 0
+            : Math.round(
+                k * (labels.length-1) /
+                (tickCount-1)
+            );
+
+        const anchor =
+            k === 0
+                ? 'start'
+                : k === tickCount-1
+                    ? 'end'
+                    : 'middle';
+
+        svg += `
+            <text
+                x="${X(i)}" y="${H-8}"
+                text-anchor="${anchor}"
+                fill="#7fa3b5"
+                font-size="10"
+            >
+                ${escapeHtml(labels[i])}
+            </text>
+        `;
+    }
+
+    series.forEach(item => {
+
+        const path = item.values.map(
+            (v,i) =>
+                `${i ? 'L' : 'M'}
+                 ${X(i).toFixed(1)}
+                 ${Y(v).toFixed(1)}`
+        ).join(' ');
+
+        svg += `
+            <path
+                class="ln"
+                pathLength="1"
+                d="${path}"
+                fill="none"
+                stroke="${item.color}"
+                stroke-width="2"
+            />
+        `;
+
+        if(labels.length === 1){
+            svg += `
+                <circle
+                    cx="${X(0)}"
+                    cy="${Y(item.values[0])}"
+                    r="3"
+                    fill="${item.color}"
+                />
+            `;
+        }
+    });
+
+    const legend =
+        series.length > 1
+        ?
+        `
+        <div
+            class="flex flex-wrap gap-4 mt-2
+                   text-[11px] text-[var(--mut)]"
+        >
+            ${
+                series.map(item => `
+                    <span class="flex items-center gap-1.5">
+                        <span
+                            style="background:${item.color};
+                                   width:10px;height:10px;
+                                   border-radius:50%;
+                                   display:inline-block"
+                        ></span>
+                        ${escapeHtml(item.name)}
+                    </span>
+                `).join('')
+            }
+        </div>
+        `
+        :
+        '';
+
+    return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full">
+            ${svg}
+        </svg>
+        ${legend}
+    `;
+}
+
+
+function activityChartHTML(){
+
+    if(!currentTimeline){
+        return noTimeNote();
+    }
+
+    return timeChart(
+        currentTimeline.labels,
+        [{
+            name:'Posts',
+            values:currentTimeline.counts,
+            color:C1
+        }]
+    );
+}
+
+
+function sentimentTrendHTML(){
+
+    const sent = currentTimeline?.sentiment;
+
+    if(!sent){
+        return noTimeNote();
+    }
+
+    return timeChart(
+        currentTimeline.labels,
+        [
+            {name:'Positive',values:sent.positive,color:C2},
+            {name:'Negative',values:sent.negative,color:C5},
+            {name:'Neutral',values:sent.neutral,color:C3}
+        ]
+    );
+}
+
+
+function topicTrendHTML(){
+
+    const topics = currentTimeline?.topics;
+
+    if(!topics){
+
+        return currentTimeline
+            ?
+            `
+            <div
+                class="text-xs text-[var(--mut)]
+                       py-8 text-center"
+            >
+                Map an Entity / Topic column to see
+                topics over time.
+            </div>
+            `
+            :
+            noTimeNote();
+    }
+
+    const colors = [C1,C4,C5,C2,C6];
+
+    return timeChart(
+        currentTimeline.labels,
+        Object.entries(topics).map(
+            ([name,values],i) => ({
+                name,
+                values,
+                color:colors[i % colors.length]
+            })
+        )
+    );
+}
+
+
+/* =========================================================
+   ICONS
+========================================================= */
+
+const I = (name,size=20) => {
+
+    const p = {
+
+        search:
+            '<circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/>',
+
+        calendar:
+            '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+
+        bell:
+            '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+
+        file:
+            '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+
+        upload:
+            '<path d="M12 16V4m-5 5 5-5 5 5"/><path d="M20 16.5v2A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5v-2"/>',
+
+        chart:
+            '<path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 6-7"/>',
+
+        posts:
+            '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
+
+        users:
+            '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+
+        eye:
+            '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+
+        heart:
+            '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+
+        message:
+            '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>',
+
+        flame:
+            '<path d="M8.5 14.5A4.5 4.5 0 0 0 13 19a5 5 0 0 0 5-5c0-4-3-5.5-3-9-2 1-3 3-3 5-2-1-3-3-3-5-3 2-5 5.5-5 9a8 8 0 0 0 8 8"/>',
+
+        user:
+            '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+
+        sparkles:
+            '<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14ZM5 2l.8 2.2L8 5l-2.2.8L5 8l-.8-2.2L2 5l2.2-.8L5 2Z"/>',
+
+        cloud:
+            '<path d="M20 16.2A4.5 4.5 0 0 0 18 7.5h-1.2A7 7 0 0 0 3.3 10 4 4 0 0 0 4 18h4"/><path d="m12 12-4 4m4-4 4 4m-4-4v9"/>'
+
+    };
+
+    return `
+        <svg
+            class="icon"
+            width="${size}"
+            height="${size}"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            ${p[name] || ''}
+        </svg>
+    `;
+};
+
+
+/* =========================================================
+   VISUAL HELPERS
+========================================================= */
+
+const C1 = '#22d3ee';
+const C2 = '#2dd4bf';
+const C3 = '#38bdf8';
+const C4 = '#a78bfa';
+const C5 = '#fb923c';
+const C6 = '#f472b6';
+const NG = '#f87171';
+
+
+const pn = (title, body, extra='') => `
+    <div class="pn ${extra}">
+        <div class="pt">${title}</div>
+        ${body}
+    </div>
+`;
+
+
+const grid = (classes,...items) => `
+    <div class="grid gap-4 ${classes} mb-4">
+        ${items.join('')}
+    </div>
+`;
+
+
+const hdr = (title,subtitle,sec=null) => `
+    <div
+        class="flex flex-wrap items-end
+               justify-between gap-3 mb-4"
+    >
+        <div>
+            <h2 class="text-2xl font-bold">
+                ${title}
+            </h2>
+            <p class="text-xs text-[var(--mut)]">
+                ${subtitle}
+            </p>
+        </div>
+        ${
+            sec
+            ?
+            `
+            <div class="flex flex-wrap gap-2 items-center">
+                <button
+                    class="btn text-xs"
+                    onclick="generateInsight('${sec}',this)"
+                >
+                    ${I('sparkles',15)}
+                    Generate AI Insight
+                </button>
+            </div>
+            `
+            :
+            ''
+        }
+    </div>
+    ${
+        sec
+        ?
+        `<div id="insight-${sec}" class="hidden mb-4"></div>`
+        :
+        ''
+    }
+`;
+const kp = (
+    icon,
+    label,
+    value,
+    suffix,
+    description,
+    color
+) => `
+
+    <div class="pn flex items-center gap-3">
+
+        <div
+            class="metric-icon float-icon"
+            style="
+                color:${color};
+                border:1px solid ${color}66
+            "
+        >
+            ${I(icon,22)}
+        </div>
+
+        <div>
+
+            <div class="text-xs text-[var(--mut)]">
+                ${label}
+            </div>
+
+            <div class="text-2xl font-bold">
+                ${formatNumber(value)}
+                ${suffix || ''}
+            </div>
+
+            <div
+                class="text-[11px]
+                ${String(description).startsWith('↓')
+                    ? 'bad'
+                    : 'ok'}"
+            >
+                ${description}
+            </div>
+
+        </div>
+
+    </div>
+`;
+
+
+function formatNumber(value){
+
+    if(value === null || value === undefined){
+        return '0';
+    }
+
+    const n = Number(value);
+
+    if(!Number.isFinite(n)){
+        return '0';
+    }
+
+    return n.toLocaleString(
+        undefined,
+        {
+            maximumFractionDigits:2
+        }
+    );
+}
+
+
+function topToArray(data){
+
+    if(!Array.isArray(data)){
+        return [];
+    }
+
+    return data.map(x => ({
+        n:String(x.name ?? ''),
+        v:Number(x.count ?? 0)
+    }));
+}
+
+
+function bars(data,color=C1){
+
+    if(!data.length){
+        return `
+            <div class="text-xs text-[var(--mut)] py-5">
+                No data available.
+            </div>
+        `;
+    }
+
+    const max = Math.max(
+        ...data.map(x => x.v),
+        1
+    );
+
+    return `
+        <div class="space-y-2">
+
+            ${
+                data.map((x,i) => `
+                    <div
+                        class="flex items-center
+                               gap-2 text-xs"
+                    >
+
+                        <span
+                            class="w-32 truncate"
+                            title="${escapeHtml(x.n)}"
+                        >
+                            ${escapeHtml(x.n)}
+                        </span>
+
+                        <div
+                            class="flex-1 h-2
+                                   rounded bg-cyan-950"
+                        >
+
+                            <div
+                                class="hb h-2 rounded"
+                                style="
+                                    width:${(x.v/max)*100}%;
+                                    background:${color};
+                                    transition-delay:${i*70}ms
+                                "
+                            ></div>
+
+                        </div>
+
+                        <span
+                            class="w-14 text-right
+                                   text-[var(--mut)]"
+                        >
+                            ${formatNumber(x.v)}
+                        </span>
+
+                    </div>
+                `).join('')
+            }
+
+        </div>
+    `;
+}
+
+
+function donut(data,totalLabel='Posts',size=140){
+
+    if(!data.length){
+        return `
+            <div class="text-xs text-[var(--mut)] py-5">
+                No data available.
+            </div>
+        `;
+    }
+
+    const total = data.reduce(
+        (sum,x) => sum + Number(x.v || 0),
+        0
+    );
+
+    if(total <= 0){
+        return `
+            <div class="text-xs text-[var(--mut)] py-5">
+                No data available.
+            </div>
+        `;
+    }
+
+    const radius = 40;
+    const circumference = 2 * Math.PI * radius;
+
+    let offset = 0;
+
+    const circles = data.map(x => {
+
+        const length =
+            (x.v / total) *
+            circumference;
+
+        const result = `
+            <circle
+                cx="60"
+                cy="60"
+                r="${radius}"
+                fill="none"
+                stroke="${x.c}"
+                stroke-width="14"
+                stroke-dasharray="${length-1.5} ${circumference}"
+                stroke-dashoffset="${-offset}"
+            />
+        `;
+
+        offset += length;
+
+        return result;
+
+    }).join('');
+
+    return `
+
+        <div
+            class="relative shrink-0"
+            style="
+                width:${size}px;
+                height:${size}px
+            "
+        >
+
+            <svg
+                viewBox="0 0 120 120"
+                class="-rotate-90 w-full h-full"
+            >
+                ${circles}
+            </svg>
+
+            <div
+                class="absolute inset-0
+                       grid place-items-center
+                       text-center leading-tight"
+            >
+
+                <div>
+
+                    <b class="text-base">
+                        ${formatNumber(total)}
+                    </b>
+
+                    <div
+                        class="text-[10px]
+                               text-[var(--mut)]"
+                    >
+                        ${totalLabel}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    `;
+}
+
+
+function chartLegend(data){
+
+    return `
+        <div class="flex flex-wrap gap-3 text-[11px] mb-2">
+
+            ${
+                data.map(x => `
+                    <span class="flex items-center gap-1">
+
+                        <i
+                            class="w-2 h-2 rounded-sm"
+                            style="background:${x.c}"
+                        ></i>
+
+                        ${escapeHtml(x.n)}
+
+                    </span>
+                `).join('')
+            }
+
+        </div>
+    `;
+}
+
+
+function genderLegend(data,unknown=0){
+
+    const total = data.reduce(
+        (sum,x) => sum + Number(x.v || 0),
+        0
+    );
+
+    if(total <= 0){
+        return '';
+    }
+
+    const missing = Number(unknown || 0);
+
+    return `
+        <div class="flex-1 min-w-[150px] space-y-2 text-xs">
+
+            ${
+                data.map(x => {
+
+                    const pct = (
+                        Number(x.v || 0) / total * 100
+                    ).toFixed(1);
+
+                    return `
+                        <div class="flex items-center gap-2">
+
+                            <i
+                                class="w-2.5 h-2.5 rounded-sm shrink-0"
+                                style="background:${x.c}"
+                            ></i>
+
+                            <span class="flex-1 truncate">
+                                ${escapeHtml(x.n)}
+                            </span>
+
+                            <b>${formatNumber(x.v)}</b>
+
+                            <span
+                                class="text-[var(--mut)]
+                                       w-12 text-right"
+                            >
+                                ${pct}%
+                            </span>
+
+                        </div>
+                    `;
+
+                }).join('')
+            }
+
+            ${
+                missing > 0
+                ?
+                `
+                <div class="pt-2 text-[10px] text-[var(--mut)]">
+                    ${formatNumber(missing)}
+                    post${missing === 1 ? '' : 's'}
+                    without a gender value not shown.
+                </div>
+                `
+                :
+                ''
+            }
+
+        </div>
+    `;
+}
+
+
+function lineChart(values,color=C1){
+
+    if(!values.length){
+        return `
+            <div class="text-xs text-[var(--mut)]">
+                No trend data available.
+            </div>
+        `;
+    }
+
+    const W = 600;
+    const H = 200;
+    const L = 40;
+    const B = 24;
+    const T = 8;
+
+    const max = Math.max(
+        ...values,
+        1
+    ) * 1.1;
+
+    const X = i =>
+        L +
+        i *
+        (W-L-8) /
+        Math.max(values.length-1,1);
+
+    const Y = v =>
+        T +
+        (H-T-B) *
+        (1-v/max);
+
+    let svg = '';
+
+    for(let k=0;k<=4;k++){
+
+        const y =
+            T +
+            (H-T-B) *
+            k /
+            4;
+
+        svg += `
+            <line
+                x1="${L}"
+                x2="${W-8}"
+                y1="${y}"
+                y2="${y}"
+                stroke="#164e63"
+                stroke-opacity=".6"
+            />
+
+            <text
+                x="${L-6}"
+                y="${y+3}"
+                text-anchor="end"
+                fill="#7fa3b5"
+                font-size="10"
+            >
+                ${formatNumber(max*(1-k/4))}
+            </text>
+        `;
+    }
+
+    const path = values.map(
+        (v,i) =>
+            `${i ? 'L' : 'M'}
+             ${X(i).toFixed(1)}
+             ${Y(v).toFixed(1)}`
+    ).join(' ');
+
+    svg += `
+        <path
+            class="ln"
+            pathLength="1"
+            d="${path}"
+            fill="none"
+            stroke="${color}"
+            stroke-width="2"
+        />
+    `;
+
+    return `
+        <svg
+            viewBox="0 0 ${W} ${H}"
+            class="w-full"
+        >
+            ${svg}
+        </svg>
+    `;
+}
+
+
+function aiBox(text){
+
+    return pn(
+        `${I('sparkles',15)} AI Insight`,
+        `
+        <p
+            class="text-xs
+                   text-[var(--mut)]
+                   leading-relaxed"
+        >
+            ${escapeHtml(text)}
+        </p>
+        `
+    );
+}
+
+
+/* =========================================================
+   SAFE HTML
+========================================================= */
+
+function escapeHtml(value){
+
+    return String(value ?? '')
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#039;');
+}
+
+
+/* =========================================================
+   PLATFORM ICONS
+========================================================= */
+
+function platformIcon(id,size=20){
+
+    const mark = {
+
+        x:
+            '<path d="M18.9 3H22l-6.8 7.8L23.2 21h-6.3l-4.9-6.4L6.4 21H3.2l7.3-8.4L2.8 3h6.4l4.4 5.9L18.9 3Zm-1.1 16h1.7L8.3 4.9H6.5L17.8 19Z"/>',
+
+        instagram:
+            '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.5" cy="6.8" r="1.3"/>',
+
+        youtube:
+            '<path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.6 3.6 12 3.6 12 3.6s-7.6 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.8.5 9.4.5 9.4.5s7.6 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/>',
+
+        facebook:
+            '<path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4Z"/>',
+
+        reddit:
+            '<path d="M21.5 12a2.5 2.5 0 0 0-4.3-1.7 12.5 12.5 0 0 0-4.4-1.2l.8-3.7 2.6.5a1.8 1.8 0 1 0 .3-1.5l-3.3-.7a.8.8 0 0 0-.9.6l-1 4.8a12.4 12.4 0 0 0-4.5 1.2 2.5 2.5 0 1 0-3.2 3.8 4.5 4.5 0 0 0-.2 1.3c0 3.2 3.9 5.8 8.6 5.8s8.6-2.6 8.6-5.8a4.5 4.5 0 0 0-.2-1.3 2.5 2.5 0 0 0 1.1-2.1ZM8.5 15.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4Zm7 3.3a5.2 5.2 0 0 1-3.5 1.1 5.2 5.2 0 0 1-3.5-1.1.7.7 0 0 1 .9-1 4 4 0 0 0 2.6.8 4 4 0 0 1 2.6-.8.7.7 0 0 1 .9 1Zm0-3.3a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4Z"/>',
+
+        other:
+            '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>'
+
+    };
+
+    return `
+        <svg
+            width="${size}"
+            height="${size}"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+        >
+            ${mark[id] || mark.other}
+        </svg>
+    `;
+}
+
+
+/* =========================================================
+   RAIL
+========================================================= */
+
+const socialPlatforms = [
+
+    {
+        id:'x',
+        name:'X',
+        color:'#111827'
+    },
+
+    {
+        id:'instagram',
+        name:'Instagram',
+        color:'#c13584'
+    },
+
+    {
+        id:'youtube',
+        name:'YouTube',
+        color:'#ef3340'
+    },
+
+    {
+        id:'facebook',
+        name:'Facebook',
+        color:'#1877f2'
+    },
+
+    {
+        id:'reddit',
+        name:'Reddit',
+        color:'#ff5a2b'
+    }
+
+];
+
+
+function rail(number,label){
+
+    return `
+        <div
+            class="hidden lg:flex
+                   flex-col items-center
+                   w-[150px] shrink-0
+                   pt-2 gap-3"
+        >
+
+            <div class="step">
+                ${number}
+            </div>
+
+            <span
+                class="text-sm font-medium
+                       text-cyan-200"
+            >
+                ${label}
+            </span>
+
+            <div class="w-px h-8 bg-cyan-800"></div>
+
+            <div class="globe">
+
+                ${
+                    socialPlatforms.map(
+                        (p,i) => `
+                        <span
+                            class="platform-mark platform-float"
+                            aria-label="${p.name}"
+                            style="
+                                background:${p.color};
+                                left:${[4,84,-10,92,26][i]}px;
+                                top:${[16,2,60,64,102][i]}px;
+                                animation-delay:${i*.32}s
+                            "
+                        >
+                            ${platformIcon(p.id,20)}
+                        </span>
+                        `
+                    ).join('')
+                }
+
+            </div>
+
+        </div>
+    `;
+}
+
+
+/* =========================================================
+   DEFAULT SECTIONS
+========================================================= */
+
+const SECTION_DEFS = [
+
+    {
+        id:'upload',
+        label:'Upload'
+    },
+
+    {
+        id:'overview',
+        label:'Overview'
+    },
+
+    {
+        id:'sentiment',
+        label:'Sentiment'
+    },
+
+    {
+        id:'topic',
+        label:'Topic'
+    },
+
+    {
+        id:'demographic',
+        label:'Demographic'
+    },
+
+    {
+        id:'trend',
+        label:'Trend'
+    },
+
+    {
+        id:'influence',
+        label:'Influence'
+    }
+
+];
+
+
+function sectionHTML(id,label,content){
+
+    return `
+        <section
+            id="${id}"
+            class="sec flex gap-4 py-8"
+        >
+
+            ${rail(
+                SECTION_DEFS.findIndex(x => x.id===id)+1,
+                label
+            )}
+
+            <div class="flex-1 min-w-0">
+                ${content}
+            </div>
+
+        </section>
+    `;
+}
+
+
+/* =========================================================
+   UPLOAD SECTION
+========================================================= */
+
+function uploadSection(){
+
+    return sectionHTML(
+        'upload',
+        'Upload',
+
+        `
+        <div
+            class="grid lg:grid-cols-[1.6fr_1fr]
+                   gap-4"
+        >
+
+            <div class="pn">
+
+                <h2 class="text-2xl font-bold">
+                    Upload Your
+                    <span class="grad">
+                        Social Media Data
+                    </span>
+                </h2>
+
+                <p
+                    class="text-xs
+                           text-[var(--mut)]
+                           mt-1 max-w-md"
+                >
+                    Upload a CSV file from any social media
+                    platform and get detailed analytics with
+                    AI-powered insights.
+                </p>
+
+
+                <label
+                    id="drop"
+                    for="file"
+                    class="drop mt-4 block text-center
+                           rounded-2xl
+                           border border-dashed
+                           border-cyan-600/70
+                           p-8 cursor-pointer
+                           hover:bg-cyan-400/5 transition"
+                >
+
+                    <div
+                        class="upload-symbol float-icon"
+                    >
+                        ${I('cloud',30)}
+                    </div>
+
+                    <div
+                        class="text-sm mt-3
+                               font-medium"
+                    >
+                        Drag & drop your CSV file here
+                    </div>
+
+                    <div
+                        class="text-xs
+                               text-[var(--mut)] my-2"
+                    >
+                        or
+                    </div>
+
+                    <span
+                        class="btn inline-flex text-sm"
+                    >
+                        ${I('file',16)}
+
+                        <span id="fn">
+                            Choose CSV File
+                        </span>
+
+                    </span>
+
+                    <input
+                        id="file"
+                        type="file"
+                        accept=".csv,text/csv"
+                        class="hidden"
+                    >
+
+                </label>
+
+
+                <p
+                    id="msg"
+                    class="text-[11px]
+                           text-[var(--mut)]
+                           mt-3"
+                >
+                    Supported format: CSV
+                </p>
+
+
+                <!-- MAPPING -->
+
+                <div
+                    id="mapping-panel"
+                    class="hidden mt-4"
+                >
+
+                    <div
+                        class="pn border-cyan-700/60"
+                    >
+
+                        <div
+                            class="flex items-center
+                                   justify-between
+                                   gap-3 mb-3"
+                        >
+
+                            <div>
+
+                                <h3
+                                    class="font-semibold
+                                           text-cyan-300"
+                                >
+                                    Column Mapping
+                                </h3>
+
+                                <p
+                                    class="text-[11px]
+                                           text-[var(--mut)]"
+                                >
+                                    Select the CSV column
+                                    for each analytics field.
+                                </p>
+
+                            </div>
+
+                            <span
+                                id="mapping-status"
+                                class="text-[10px]
+                                       text-cyan-400"
+                            >
+                                Waiting...
+                            </span>
+
+                        </div>
+
+
+                        <div id="mapping-fields"></div>
+
+
+                        <div
+                            id="date-order-row"
+                            class="mapping-row"
+                            style="display:none"
+                        >
+                            <label
+                                class="mapping-label"
+                                for="date-order"
+                            >
+                                Date order
+                            </label>
+
+                            <select
+                                id="date-order"
+                                class="sel w-full"
+                            >
+                                <option value="auto">
+                                    Auto-detect (recommended)
+                                </option>
+                                <option value="day">
+                                    Day first (31/12/2024)
+                                </option>
+                                <option value="month">
+                                    Month first (12/31/2024)
+                                </option>
+                            </select>
+                        </div>
+
+
+                        <div class="mt-4 pt-4
+                                    border-t
+                                    border-cyan-900/50">
+
+                            <div
+                                class="text-xs
+                                       font-semibold
+                                       text-cyan-300 mb-2"
+                            >
+                                Other Columns
+                            </div>
+
+                            <p
+                                class="text-[10px]
+                                       text-[var(--mut)] mb-3"
+                            >
+                                Optional columns ignored by
+                                analytics. You can select
+                                multiple columns.
+                            </p>
+
+                            <div
+                                id="other-fields"
+                                class="other-box"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="flex flex-col sm:flex-row
+                           gap-2 mt-3"
+                >
+
+                    <button
+                        id="go"
+                        class="btn flex-1"
+                    >
+                        ${I('search',17)}
+                        Analyze Data
+                    </button>
+
+                    <button
+                        onclick="loadReports()"
+                        class="btn flex-1"
+                    >
+                        ${I('chart',17)}
+                        Saved Reports
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="space-y-4">
+
+                ${
+                    pn(
+                        'Or Try Sample Data',
+
+                        `
+                        <p
+                            class="text-xs
+                                   text-[var(--mut)]
+                                   mb-3"
+                        >
+                            Explore the dashboard with
+                            sample-style analytics.
+                        </p>
+
+                        <button
+                            class="btn w-full text-sm"
+                            onclick="sample()"
+                        >
+                            ${I('chart',16)}
+                            Load Sample Data
+                        </button>
+                        `
+                    )
+                }
+
+
+                ${
+                    pn(
+                        'Supported Platforms',
+
+                        `
+                        <div
+                            class="grid grid-cols-3
+                                   gap-3 text-center
+                                   text-[11px]"
+                        >
+
+                            ${
+                                [
+                                    ...socialPlatforms,
+                                    {
+                                        id:'other',
+                                        name:'Others',
+                                        color:'#475569'
+                                    }
+                                ].map(
+                                    (p,i) => `
+                                    <div
+                                        class="hover:-translate-y-1
+                                               transition"
+                                    >
+
+                                        <div
+                                            class="brand-mark
+                                                   platform-float"
+                                            style="
+                                                background:${p.color};
+                                                animation-delay:${i*.22}s
+                                            "
+                                        >
+                                            ${platformIcon(
+                                                p.id,
+                                                28
+                                            )}
+                                        </div>
+
+                                        ${p.name}
+
+                                    </div>
+                                    `
+                                ).join('')
+                            }
+
+                        </div>
+                        `
+                    )
+                }
+
+            </div>
+
+        </div>
+        `
+    );
+}
+
+
+/* =========================================================
+   DASHBOARD PLACEHOLDERS
+========================================================= */
+
+function emptySection(id,label,title,subtitle){
+
+    return sectionHTML(
+        id,
+        label,
+        hdr(title,subtitle) +
+        pn(
+            'Waiting for Analysis',
+            `
+            <div
+                class="text-sm
+                       text-[var(--mut)]
+                       py-8 text-center"
+            >
+                Analyze a CSV file to generate
+                this dashboard section.
+            </div>
+            `
+        )
+    );
+}
+
+
+/* =========================================================
+   APP INIT
+========================================================= */
+
+function renderInitialApp(){
+
+    $('app').innerHTML = [
+
+        uploadSection(),
+
+        emptySection(
+            'overview',
+            'Overview',
+            'Overview Dashboard',
+            'Key insights from your social media data'
+        ),
+
+        emptySection(
+            'sentiment',
+            'Sentiment',
+            'Sentiment Analysis',
+            'Understand the emotions behind the conversations'
+        ),
+
+        emptySection(
+            'topic',
+            'Topic',
+            'Topic Analysis',
+            'Discover trending topics and key themes'
+        ),
+
+        emptySection(
+            'demographic',
+            'Demographic',
+            'Demographic Analysis',
+            'Understand your audience behind the conversations'
+        ),
+
+        emptySection(
+            'trend',
+            'Trend',
+            'Trend Analysis',
+            'Track how conversations evolve over time'
+        ),
+
+        emptySection(
+            'influence',
+            'Influence',
+            'Influence Network',
+            'Discover key influencers and how content spreads'
+        )
+
+    ].join('');
+
+    rebuildDots();
+
+    setupSectionObserver();
+
+}
+
+
+renderInitialApp();
+
+
+/* =========================================================
+   DYNAMIC DATE + TIME
+========================================================= */
+
+function updateDateTime(){
+
+    const element =
+        $('current-date-time');
+
+    if(!element) return;
+
+    const now = new Date();
+
+    const date =
+        now.toLocaleDateString(
+            'en-US',
+            {
+                month:'short',
+                day:'numeric',
+                year:'numeric'
+            }
+        );
+
+    const time =
+        now.toLocaleTimeString(
+            'en-US',
+            {
+                hour:'2-digit',
+                minute:'2-digit',
+                second:'2-digit',
+                hour12:true
+            }
+        );
+
+    element.textContent =
+        `${date} • ${time}`;
+}
+
+
+updateDateTime();
+
+setInterval(
+    updateDateTime,
+    1000
+);
+
+
+/* =========================================================
+   DOT NAVIGATION
+========================================================= */
+
+function rebuildDots(){
+
+    const nav = $('dots');
+
+    if(!nav) return;
+
+    const sections =
+        SECTION_DEFS.filter(
+            s => {
+                const el = $(s.id);
+
+                return el &&
+                    !el.classList.contains(
+                        'hidden-section'
+                    );
+            }
+        );
+
+    nav.innerHTML =
+        sections.map(
+            s => `
+                <a
+                    href="#${s.id}"
+                    class="dot"
+                    data-id="${s.id}"
+                >
+                    ${s.label}
+                    <b></b>
+                </a>
+            `
+        ).join('');
+
+    spy();
+}
+
+
+function spy(){
+
+    const sections =
+        SECTION_DEFS.filter(
+            s => {
+                const el = $(s.id);
+
+                return el &&
+                    !el.classList.contains(
+                        'hidden-section'
+                    );
+            }
+        );
+
+    let current =
+        sections.length
+            ? sections[0].id
+            : null;
+
+    sections.forEach(
+        s => {
+
+            const element =
+                $(s.id);
+
+            if(
+                element &&
+                element.getBoundingClientRect().top
+                <
+                innerHeight * .45
+            ){
+                current = s.id;
+            }
+
+        }
+    );
+
+    document
+        .querySelectorAll('.dot')
+        .forEach(
+            dot =>
+                dot.classList.toggle(
+                    'on',
+                    dot.dataset.id === current
+                )
+        );
+}
+
+
+addEventListener(
+    'scroll',
+    spy,
+    {passive:true}
+);
+
+
+/* =========================================================
+   SECTION OBSERVER
+========================================================= */
+
+function setupSectionObserver(){
+
+    const observer =
+        new IntersectionObserver(
+            entries => {
+
+                entries.forEach(
+                    entry => {
+
+                        if(
+                            entry.isIntersecting &&
+                            !entry.target.classList.contains(
+                                'in'
+                            )
+                        ){
+
+                            entry.target.classList.add(
+                                'in'
+                            );
+
+                        }
+
+                    }
+                );
+
+            },
+            {
+                threshold:.12
+            }
+        );
+
+    document
+        .querySelectorAll('.sec')
+        .forEach(
+            section =>
+                observer.observe(section)
+        );
+}
+
+
+/* =========================================================
+   FILE UPLOAD
+========================================================= */
+
+let chosenFile = null;
+let inspectedColumns = [];
+
+
+const requiredFields = [
+
+    {
+        key:'TEXT',
+        label:'Post Text',
+        required:true
+    },
+
+    {
+        key:'USER_ID',
+        label:'User ID',
+        required:false
+    },
+
+    {
+        key:'AGE',
+        label:'Age',
+        required:false
+    },
+
+    {
+        key:'GENDER',
+        label:'Gender',
+        required:false
+    },
+
+    {
+        key:'LOCATION',
+        label:'Location',
+        required:false
+    },
+
+    {
+        key:'ENTITY',
+        label:'Entity / Topic',
+        required:false
+    },
+
+    {
+        key:'MENTIONED_USER',
+        label:'Mentioned User',
+        required:false
+    },
+
+    {
+        key:'FOLLOWERS',
+        label:'Followers',
+        required:false
+    },
+
+    {
+        key:'DATE',
+        label:'Date / Time',
+        required:false
+    }
+
+];
+
+
+const drop = $('drop');
+const fileInput = $('file');
+
+
+function setFile(file){
+
+    if(!file){
+        return;
+    }
+
+    if(!/\.csv$/i.test(file.name)){
+
+        $('msg').textContent =
+            'Please choose a .csv file.';
+
+        $('msg').style.color =
+            '#fca5a5';
+
+        return;
+    }
+
+
+    if(file.size > 50 * 1024 * 1024){
+
+        $('msg').textContent =
+            'File exceeds 50MB.';
+
+        $('msg').style.color =
+            '#fca5a5';
+
+        return;
+    }
+
+
+    chosenFile = file;
+
+    $('fn').textContent =
+        file.name;
+
+    $('msg').textContent =
+        'CSV selected. Inspecting columns...';
+
+    $('msg').style.color =
+        '#5eead4';
+
+    inspectCSV(file);
+}
+
+
+fileInput.addEventListener(
+    'change',
+    event => {
+
+        setFile(
+            event.target.files[0]
+        );
+
+    }
+);
+
+
+['dragenter','dragover'].forEach(
+    type => {
+
+        drop.addEventListener(
+            type,
+            event => {
+
+                event.preventDefault();
+
+                drop.classList.add('on');
+
+            }
+        );
+
+    }
+);
+
+
+['dragleave','drop'].forEach(
+    type => {
+
+        drop.addEventListener(
+            type,
+            event => {
+
+                event.preventDefault();
+
+                drop.classList.remove('on');
+
+            }
+        );
+
+    }
+);
+
+
+drop.addEventListener(
+    'drop',
+    event => {
+
+        const file =
+            event.dataTransfer.files[0];
+
+        setFile(file);
+
+    }
+);
+
+
+/* =========================================================
+   INSPECT CSV
+========================================================= */
+
+async function inspectCSV(file){
+
+    try{
+
+        const form =
+            new FormData();
+
+        form.append(
+            'file',
+            file
+        );
+
+
+        const response =
+            await fetch(
+                '/api/inspect',
+                {
+                    method:'POST',
+                    headers: {
+                        'session-id': getSessionId()
+                    },
+                    body:form
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if(!response.ok){
+
+            throw new Error(
+                data.detail ||
+                'Could not inspect CSV.'
+            );
+
+        }
+
+
+        inspectedColumns =
+            data.columns.map(
+                x => String(x.name)
+            );
+
+
+        renderMapping(
+            inspectedColumns
+        );
+
+
+        $('msg').textContent =
+            `${data.filename} • ${data.rows.toLocaleString()} rows • Columns detected ✓`;
+
+        $('msg').style.color =
+            '#5eead4';
+
+
+        toast(
+            'CSV loaded successfully ✓'
+        );
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        $('msg').textContent =
+            error.message ||
+            'Could not inspect CSV.';
+
+        $('msg').style.color =
+            '#fca5a5';
+
+        $('mapping-panel')
+            .classList.add('hidden');
+
+        toast(
+            'CSV inspection failed'
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   MAPPING UI
+========================================================= */
+
+function renderMapping(columns){
+
+    const panel =
+        $('mapping-panel');
+
+    const fields =
+        $('mapping-fields');
+
+    const others =
+        $('other-fields');
+
+
+    panel.classList.remove(
+        'hidden'
+    );
+
+
+    fields.innerHTML =
+        requiredFields.map(
+            field => `
+
+            <div class="mapping-row">
+
+                <label
+                    class="mapping-label"
+                    for="map-${field.key}"
+                >
+                    ${field.label}
+                    ${
+                        field.required
+                            ? '<span class="text-red-400">*</span>'
+                            : ''
+                    }
+                </label>
+
+                <select
+                    id="map-${field.key}"
+                    class="sel w-full mapping-select"
+                    data-field="${field.key}"
+                >
+
+                    ${
+                        field.required
+                        ?
+                        ''
+                        :
+                        '<option value="">Not Available / Ignore</option>'
+                    }
+
+                    ${
+                        field.required
+                        ?
+                        `<option value="">
+                            -- Select ${field.label} --
+                        </option>`
+                        :
+                        ''
+                    }
+
+                    ${
+                        columns.map(
+                            column => `
+                                <option
+                                    value="${escapeHtml(column)}"
+                                >
+                                    ${escapeHtml(column)}
+                                </option>
+                            `
+                        ).join('')
+                    }
+
+                </select>
+
+            </div>
+
+            `
+        ).join('');
+
+
+    others.innerHTML =
+        columns.map(
+            (column,index) => `
+
+                <label
+                    class="other-item"
+                    title="${escapeHtml(column)}"
+                >
+
+                    <input
+                        type="checkbox"
+                        class="other-checkbox"
+                        value="${escapeHtml(column)}"
+                    >
+
+                    <span>
+                        ${escapeHtml(column)}
+                    </span>
+
+                </label>
+
+            `
+        ).join('');
+
+
+    document
+        .querySelectorAll('.mapping-select')
+        .forEach(
+            select =>
+                select.addEventListener(
+                    'change',
+                    updateMappingOptions
+                )
+        );
+
+
+    updateMappingOptions();
+
+}
+
+
+function updateMappingOptions(){
+
+    const selects =
+        Array.from(
+            document.querySelectorAll(
+                '.mapping-select'
+            )
+        );
+
+
+    const selectedValues =
+        selects
+            .map(
+                select => select.value
+            )
+            .filter(Boolean);
+
+
+    selects.forEach(
+        select => {
+
+            const current =
+                select.value;
+
+            Array.from(
+                select.options
+            ).forEach(
+                option => {
+
+                    if(
+                        !option.value
+                    ){
+                        option.disabled =
+                            false;
+                        return;
+                    }
+
+                    option.disabled =
+                        selectedValues.includes(
+                            option.value
+                        ) &&
+                        option.value !== current;
+
+                }
+            );
+
+        }
+    );
+
+
+    const dateRow =
+        $('date-order-row');
+
+    if(dateRow){
+
+        const dateSelect =
+            $('map-DATE');
+
+        dateRow.style.display =
+            (dateSelect && dateSelect.value)
+                ? ''
+                : 'none';
+    }
+
+
+    const textSelect =
+        $('map-TEXT');
+
+    const status =
+        $('mapping-status');
+
+    if(!textSelect || !status){
+        return;
+    }
+
+
+    if(textSelect.value){
+
+        status.textContent =
+            'Post Text mapped ✓';
+
+        status.className =
+            'text-[10px] text-emerald-400';
+
+    }
+    else{
+
+        status.textContent =
+            'Post Text required';
+
+        status.className =
+            'text-[10px] text-red-400';
+
+    }
+
+}
+
+
+/* =========================================================
+   BUILD MAPPING
+========================================================= */
+
+function buildMapping(){
+
+    const mapping = {};
+
+    document
+        .querySelectorAll('.mapping-select')
+        .forEach(
+            select => {
+
+                if(
+                    select.value
+                ){
+
+                    mapping[
+                        select.dataset.field
+                    ] =
+                        select.value;
+
+                }
+
+            }
+        );
+
+
+    return mapping;
+}
+
+
+/* =========================================================
+   ANALYZE BUTTON
+========================================================= */
+
+$('go').addEventListener(
+    'click',
+    analyzeCSV
+);
+
+
+async function analyzeCSV(){
+
+    if(!chosenFile){
+
+        toast(
+            'Please select a CSV file first'
+        );
+
+        drop.animate(
+            [
+                {
+                    transform:'translateX(-6px)'
+                },
+                {
+                    transform:'translateX(6px)'
+                },
+                {
+                    transform:'none'
+                }
+            ],
+            {
+                duration:300,
+                iterations:2
+            }
+        );
+
+        return;
+    }
+
+
+    const mapping =
+        buildMapping();
+
+
+    if(!mapping.TEXT){
+
+        toast(
+            'Post Text mapping is required'
+        );
+
+        $('map-TEXT')
+            ?.focus();
+
+        return;
+    }
+
+
+    const button =
+        $('go');
+
+    const original =
+        button.innerHTML;
+
+
+    button.disabled = true;
+
+    button.innerHTML =
+        `${I('chart',17)} Analyzing...`;
+
+
+    $('msg').textContent =
+        'Running AI analysis. Please wait...';
+
+    $('msg').style.color =
+        '#67e8f9';
+
+
+    try{
+
+        const form =
+            new FormData();
+
+        form.append(
+            'file',
+            chosenFile
+        );
+
+        form.append(
+            'mapping_json',
+            JSON.stringify(mapping)
+        );
+
+        form.append(
+            'date_order',
+            $('date-order')?.value || 'auto'
+        );
+
+
+        const response =
+            await fetch(
+                '/api/analyze',
+                {
+                    method:'POST',
+                    headers: {
+                        'session-id': getSessionId()
+                    },
+                    body:form
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if(!response.ok){
+
+            throw new Error(
+                data.detail ||
+                'Analysis failed.'
+            );
+
+        }
+
+
+        renderReportDashboard(
+            data
+        );
+
+
+        $('upload')
+            .classList.add(
+                'hidden-section'
+            );
+
+
+        rebuildDots();
+
+
+        window.scrollTo(
+            {
+                top:0,
+                behavior:'smooth'
+            }
+        );
+
+
+        toast(
+            'Analysis completed successfully ✓'
+        );
+
+
+        $('msg').textContent =
+            'Analysis completed successfully ✓';
+
+        $('msg').style.color =
+            '#5eead4';
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        toast(
+            error.message ||
+            'Analysis failed'
+        );
+
+        $('msg').textContent =
+            error.message ||
+            'Analysis failed.';
+
+        $('msg').style.color =
+            '#fca5a5';
+
+    }
+    finally{
+
+        button.disabled =
+            false;
+
+        button.innerHTML =
+            original;
+
+    }
+
+}
+
+
+/* =========================================================
+   REPORT DASHBOARD
+========================================================= */
+
+let currentReportId = null;
+
+function renderReportDashboard(report){
+
+    currentReportId = report.id || null;
+
+    const analytics =
+        report.analytics || {};
+
+    const mapping =
+        report.mapping || {};
+
+    currentTimeline =
+        analytics.timeline || null;
+
+    currentDateMapped =
+        Boolean(mapping.DATE);
+
+
+    renderOverview(
+        analytics,
+        report
+    );
+
+    const headerPdfBtn = $('downloadPdfHeaderBtn');
+    if(headerPdfBtn){
+        headerPdfBtn.classList.remove('hidden');
+    }
+
+
+    renderSentiment(
+        analytics.sentiment
+    );
+
+
+    renderDemographics(
+        analytics.demographics
+    );
+
+
+    renderTopics(
+        analytics.topics
+    );
+
+
+    renderInfluence(
+        analytics.influence
+    );
+
+
+    renderTrend(
+        analytics,
+        report
+    );
+
+
+    updateSectionVisibility(
+        mapping,
+        analytics
+    );
+
+
+    setupSectionObserver();
+
+    spy();
+
+}
+
+
+/* =========================================================
+   OVERVIEW
+========================================================= */
+
+function renderOverview(
+    analytics,
+    report
+){
+
+    const overview =
+        analytics.overview || {};
+
+    const totalPosts =
+        Number(
+            overview.total_posts || 0
+        );
+
+    const totalUsers =
+        overview.total_users === null
+            ? 0
+            : Number(
+                overview.total_users || 0
+            );
+
+
+    const content =
+
+        hdr(
+            'Overview Dashboard',
+            `Real analytics from ${report.filename || 'uploaded dataset'}`,
+            'overview'
+        )
+
+        +
+
+        grid(
+            'grid-cols-2 lg:grid-cols-4 items-stretch',
+
+            kp(
+                'posts',
+                'Total Posts',
+                totalPosts,
+                '',
+                '↑ Dataset analyzed',
+                C3
+            ),
+
+            kp(
+                'users',
+                'Total Users',
+                totalUsers,
+                '',
+                totalUsers
+                    ? '↑ Unique users'
+                    : '— Not mapped',
+                C2
+            ),
+
+            kp(
+                'chart',
+                'Mapped Fields',
+                Object.keys(
+                    report.mapping || {}
+                ).length,
+                '',
+                '↑ Analytics fields',
+                C4
+            ),
+
+            kp(
+                'sparkles',
+                'AI Analysis',
+                100,
+                '%',
+                '✓ Completed',
+                C1
+            )
+
+        )
+
+        +
+
+        grid(
+            'lg:grid-cols-[1.6fr_1fr]',
+
+            pn(
+                'Overall Activity',
+                activityChartHTML()
+            ),
+
+            pn(
+                'Dataset Information',
+                `
+                <div class="space-y-3 text-xs">
+
+                    <div
+                        class="flex justify-between"
+                    >
+                        <span class="text-[var(--mut)]">
+                            File
+                        </span>
+
+                        <span class="text-cyan-200">
+                            ${escapeHtml(
+                                report.filename
+                            )}
+                        </span>
+                    </div>
+
+                    <div
+                        class="flex justify-between"
+                    >
+                        <span class="text-[var(--mut)]">
+                            Rows
+                        </span>
+
+                        <span>
+                            ${formatNumber(report.rows)}
+                        </span>
+                    </div>
+
+                    <div
+                        class="flex justify-between"
+                    >
+                        <span class="text-[var(--mut)]">
+                            Fields Used
+                        </span>
+
+                        <span>
+                            ${Object.keys(
+                                report.mapping || {}
+                            ).length}
+                        </span>
+                    </div>
+
+                    <div
+                        class="mt-3 p-3
+                               rounded-lg
+                               bg-cyan-400/5
+                               border
+                               border-cyan-900/50"
+                    >
+                        AI analytics generated from
+                        your uploaded dataset.
+                    </div>
+
+                </div>
+                `
+            )
+
+        );
+
+
+    $('overview').innerHTML =
+        sectionHTML(
+            'overview',
+            'Overview',
+            content
+        ).replace(
+            /^<section[^>]*>|<\/section>$/g,
+            ''
+        );
+
+}
+
+
+/* =========================================================
+   SENTIMENT
+========================================================= */
+
+function renderSentiment(sentiment){
+
+    if(!sentiment){
+
+        $('sentiment').innerHTML =
+            '';
+
+        return;
+    }
+
+
+    const positive =
+        Number(sentiment.positive || 0);
+
+    const negative =
+        Number(sentiment.negative || 0);
+
+    const neutral =
+        Number(sentiment.neutral || 0);
+
+    const total =
+        Number(
+            sentiment.total ||
+            positive + negative + neutral
+        );
+
+
+    const sentimentData = [
+
+        {
+            n:'Positive',
+            v:positive,
+            c:C2
+        },
+
+        {
+            n:'Negative',
+            v:negative,
+            c:NG
+        },
+
+        {
+            n:'Neutral',
+            v:neutral,
+            c:C3
+        }
+
+    ];
+
+
+    const content =
+
+        hdr(
+            'Sentiment Analysis',
+            'Understand the emotions behind the conversations',
+            'sentiment'
+        )
+
+        +
+
+        grid(
+            'sm:grid-cols-3 items-stretch',
+
+            kp(
+                'heart',
+                'Positive',
+                sentiment.positive_percentage ??
+                    percentage(
+                        positive,
+                        total
+                    ),
+                '%',
+                '↑ Positive sentiment',
+                C2
+            ),
+
+            kp(
+                'flame',
+                'Negative',
+                sentiment.negative_percentage ??
+                    percentage(
+                        negative,
+                        total
+                    ),
+                '%',
+                '↓ Negative sentiment',
+                NG
+            ),
+
+            kp(
+                'users',
+                'Neutral',
+                sentiment.neutral_percentage ??
+                    percentage(
+                        neutral,
+                        total
+                    ),
+                '%',
+                '↑ Neutral sentiment',
+                C3
+            )
+
+        )
+
+        +
+
+        grid(
+            'lg:grid-cols-[1fr_1.6fr]',
+
+            pn(
+                'Sentiment Distribution',
+
+                `
+                <div
+                    class="flex items-center
+                           gap-5 flex-wrap"
+                >
+
+                    ${donut(
+                        sentimentData,
+                        formatNumber(total),
+                        140
+                    )}
+
+                    <div
+                        class="space-y-2
+                               text-xs"
+                    >
+
+                        ${
+                            sentimentData.map(
+                                x => `
+                                <div
+                                    class="flex
+                                           items-center
+                                           gap-2"
+                                >
+
+                                    <i
+                                        class="w-2.5
+                                               h-2.5
+                                               rounded-sm"
+                                        style="
+                                            background:${x.c}
+                                        "
+                                    ></i>
+
+                                    <span>
+                                        ${x.n}
+                                    </span>
+
+                                    <b>
+                                        ${formatNumber(x.v)}
+                                    </b>
+
+                                </div>
+                                `
+                            ).join('')
+                        }
+
+                    </div>
+
+                </div>
+                `
+            ),
+
+            pn(
+                'Sentiment Trend',
+
+                sentimentTrendHTML()
+            )
+
+        );
+
+
+    $('sentiment').innerHTML =
+        sectionHTML(
+            'sentiment',
+            'Sentiment',
+            content
+        ).replace(
+            /^<section[^>]*>|<\/section>$/g,
+            ''
+        );
+
+}
+
+
+/* =========================================================
+   DEMOGRAPHICS
+========================================================= */
+
+function renderDemographics(demographics){
+
+    if(!demographics){
+
+        $('demographic').innerHTML =
+            '';
+
+        return;
+    }
+
+
+    const age =
+        demographics.age || [];
+
+    const gender =
+        topToArray(
+            demographics.gender
+        );
+
+    const location =
+        topToArray(
+            demographics.location
+        );
+
+
+    const genderColors = [
+        C3,
+        C6,
+        C2,
+        C4,
+        C5
+    ];
+
+
+    gender.forEach(
+        (x,i) =>
+            x.c =
+                genderColors[
+                    i %
+                    genderColors.length
+                ]
+    );
+
+
+    const content =
+
+        hdr(
+            'Demographic Analysis',
+            'Understand the audience behind the conversations',
+            'demographic'
+        )
+
+        +
+
+        grid(
+            'lg:grid-cols-3',
+
+            pn(
+                'Age Distribution',
+
+                age.length
+                ?
+                `
+                <div
+                    class="flex items-end
+                           gap-3 h-36"
+                >
+
+                    ${
+                        age.map(
+                            x => {
+
+                                const max =
+                                    Math.max(
+                                        ...age.map(
+                                            a =>
+                                                Number(
+                                                    a.count || 0
+                                                )
+                                        ),
+                                        1
+                                    );
+
+                                const height =
+                                    Math.max(
+                                        8,
+                                        Number(
+                                            x.count || 0
+                                        ) /
+                                        max *
+                                        110
+                                    );
+
+                                return `
+                                    <div
+                                        class="flex-1
+                                               text-center
+                                               text-[10px]"
+                                    >
+
+                                        <div
+                                            class="text-[var(--mut)]"
+                                        >
+                                            ${formatNumber(
+                                                x.count
+                                            )}
+                                        </div>
+
+                                        <div
+                                            class="vb
+                                                   rounded-t
+                                                   mx-auto
+                                                   w-full"
+                                            style="
+                                                height:${height}px;
+                                                background:
+                                                linear-gradient(
+                                                    #22d3ee,
+                                                    #0e7490
+                                                )
+                                            "
+                                        ></div>
+
+                                        ${escapeHtml(
+                                            x.name
+                                        )}
+
+                                    </div>
+                                `;
+
+                            }
+                        ).join('')
+                    }
+
+                </div>
+                `
+                :
+                `
+                <div
+                    class="text-xs
+                           text-[var(--mut)]
+                           py-8 text-center"
+                >
+                    Age column was not mapped.
+                </div>
+                `
+            ),
+
+            pn(
+                'Gender Distribution',
+
+                gender.length
+                ?
+                `
+                <div
+                    class="flex items-center
+                           gap-4 flex-wrap"
+                >
+                    ${donut(
+                        gender,
+                        'posts',
+                        120
+                    )}
+                    ${genderLegend(
+                        gender,
+                        demographics.gender_unknown
+                    )}
+                </div>
+                `
+                :
+                `
+                <div
+                    class="text-xs
+                           text-[var(--mut)]
+                           py-8 text-center"
+                >
+                    Gender column was not mapped.
+                </div>
+                `
+            ),
+
+            pn(
+                'Top Locations',
+
+                location.length
+                ?
+                `
+                <div
+                    class="space-y-2"
+                >
+
+                    ${
+                        location
+                            .slice(0,10)
+                            .map(
+                                (x,i) => `
+                                <div
+                                    class="flex
+                                           justify-between
+                                           gap-3
+                                           text-xs
+                                           border-b
+                                           border-cyan-900/40
+                                           pb-2"
+                                >
+
+                                    <span>
+                                        ${i+1}.
+                                        ${escapeHtml(x.n)}
+                                    </span>
+
+                                    <span
+                                        class="text-cyan-300"
+                                    >
+                                        ${formatNumber(x.v)}
+                                    </span>
+
+                                </div>
+                                `
+                            ).join('')
+                    }
+
+                </div>
+                `
+                :
+                `
+                <div
+                    class="text-xs
+                           text-[var(--mut)]
+                           py-8 text-center"
+                >
+                    Location column was not mapped.
+                </div>
+                `
+            )
+
+        );
+
+
+    $('demographic').innerHTML =
+        sectionHTML(
+            'demographic',
+            'Demographic',
+            content
+        ).replace(
+            /^<section[^>]*>|<\/section>$/g,
+            ''
+        );
+
+}
+
+
+/* =========================================================
+   TOPICS
+========================================================= */
+
+function renderTopics(topics){
+
+    if(!topics){
+
+        $('topic').innerHTML =
+            '';
+
+        return;
+    }
+
+
+    const topicData =
+        topToArray(
+            topics.topics
+        );
+
+
+    const content =
+
+        hdr(
+            'Topic Analysis',
+            'Discover trending narratives and key themes',
+            'topic'
+        )
+
+        +
+
+        grid(
+            'lg:grid-cols-2',
+
+            pn(
+                'Top Topics by Mentions',
+
+                bars(
+                    topicData,
+                    C1
+                )
+            ),
+
+            pn(
+                'Topic Distribution',
+
+                `
+                <div
+                    class="flex
+                           items-center
+                           gap-5 flex-wrap"
+                >
+                    ${donut(
+                        topicData.slice(0,6).map(
+                            (x,i) => ({
+                                ...x,
+                                c:[
+                                    C1,
+                                    C4,
+                                    C5,
+                                    NG,
+                                    C2,
+                                    C6
+                                ][i]
+                            })
+                        ),
+                        'Topics',
+                        150
+                    )}
+
+                    <div
+                        class="flex-1
+                               min-w-[180px]
+                               text-xs
+                               space-y-2"
+                    >
+
+                        ${
+                            topicData
+                                .slice(0,8)
+                                .map(
+                                    x => `
+                                    <div
+                                        class="flex
+                                               justify-between"
+                                    >
+                                        <span>
+                                            ${escapeHtml(x.n)}
+                                        </span>
+
+                                        <span
+                                            class="text-cyan-300"
+                                        >
+                                            ${formatNumber(x.v)}
+                                        </span>
+                                    </div>
+                                    `
+                                ).join('')
+                        }
+
+                    </div>
+
+                </div>
+                `
+            )
+
+        )
+
+        +
+
+        grid(
+            'lg:grid-cols-2',
+
+            pn(
+                'Topic Trend',
+                topicTrendHTML()
+            ),
+
+            aiBox(
+                topicData.length
+                ?
+                `The leading narrative is "${topicData[0].n}" with ${formatNumber(topicData[0].v)} mentions in the analyzed dataset.`
+                :
+                'No topic data is available.'
+            )
+
+        );
+
+
+    $('topic').innerHTML =
+        sectionHTML(
+            'topic',
+            'Topic',
+            content
+        ).replace(
+            /^<section[^>]*>|<\/section>$/g,
+            ''
+        );
+
+}
+
+
+/* =========================================================
+   INFLUENCE
+========================================================= */
+
+function renderInfluence(influence){
+
+    if(!influence){
+
+        $('influence').innerHTML =
+            '';
+
+        return;
+    }
+
+
+    const edges =
+        Array.isArray(
+            influence.edges
+        )
+        ?
+        influence.edges
+        :
+        [];
+
+
+    const followers =
+        influence.followers || null;
+
+
+    const content =
+
+        hdr(
+            'Influence Network',
+            'Discover key influencers and how content spreads',
+            'influence'
+        )
+
+        +
+
+        grid(
+            'lg:grid-cols-[1.2fr_1.3fr_1fr]',
+
+            pn(
+                'Influence Network Graph',
+
+                renderNetwork(
+                    edges
+                )
+            ),
+
+            pn(
+                'Top Influence Connections',
+
+                edges.length
+                ?
+                `
+                <div
+                    class="space-y-2"
+                >
+
+                    ${
+                        edges
+                            .slice(0,10)
+                            .map(
+                                (edge,i) => `
+                                <div
+                                    class="flex
+                                           items-center
+                                           justify-between
+                                           gap-2
+                                           text-xs
+                                           border-b
+                                           border-cyan-900/40
+                                           pb-2"
+                                >
+
+                                    <span
+                                        class="truncate"
+                                    >
+                                        ${i+1}.${escapeHtml(
+                                            edge.source
+                                        )}
+                                        →
+                                        ${escapeHtml(
+                                            edge.target
+                                        )}
+                                    </span>
+
+                                    <b
+                                        class="text-cyan-300"
+                                    >
+                                        ${formatNumber(
+                                            edge.mentions
+                                        )}
+                                    </b>
+
+                                </div>
+                                `
+                            ).join('')
+                    }
+
+                </div>
+                `
+                :
+                `
+                <div
+                    class="text-xs
+                           text-[var(--mut)]
+                           py-8 text-center"
+                >
+                    No influence connections found.
+                </div>
+                `
+            ),
+
+            followers
+            ?
+            pn(
+                'Influence Metrics',
+
+                `
+                <div class="space-y-4">
+
+                    <div
+                        class="p-4
+                               rounded-xl
+                               border
+                               border-cyan-900/50
+                               bg-cyan-400/5"
+                    >
+
+                        <div
+                            class="text-xs
+                                   text-[var(--mut)]"
+                        >
+                            Total Followers
+                        </div>
+
+                        <div
+                            class="text-2xl
+                                   font-bold
+                                   text-cyan-300"
+                        >
+                            ${formatNumber(
+                                followers.total
+                            )}
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="p-4
+                               rounded-xl
+                               border
+                               border-cyan-900/50
+                               bg-cyan-400/5"
+                    >
+
+                        <div
+                            class="text-xs
+                                   text-[var(--mut)]"
+                        >
+                            Average Followers
+                        </div>
+
+                        <div
+                            class="text-2xl
+                                   font-bold
+                                   text-teal-300"
+                        >
+                            ${formatNumber(
+                                followers.average
+                            )}
+                        </div>
+
+                    </div>
+
+                    ${
+                        aiBox(
+                            edges.length
+                            ?
+                            'The network shows direct user-to-user mention relationships extracted from the uploaded dataset.'
+                            :
+                            'No network relationship could be derived.'
+                        )
+                    }
+
+                </div>
+                `
+            )
+            :
+            pn(
+                'Influence Metrics',
+
+                aiBox(
+                    'Follower information was not mapped. The network is still available using user mention relationships.'
+                )
+            )
+
+        );
+
+
+    $('influence').innerHTML =
+        sectionHTML(
+            'influence',
+            'Influence',
+            content
+        ).replace(
+            /^<section[^>]*>|<\/section>$/g,
+            ''
+        );
+
+}
+
+
+/* =========================================================
+   NETWORK GRAPH
+========================================================= */
+
+function renderNetwork(edges){
+
+    if(!edges.length){
+
+        return `
+            <div
+                class="text-xs
+                       text-[var(--mut)]
+                       py-12 text-center"
+            >
+                No network data available.
+            </div>
+        `;
+    }
+
+
+    const sources =
+        [...new Set(
+            edges.map(
+                x => x.source
+            )
+        )].slice(0,6);
+
+
+    const targets =
+        [...new Set(
+            edges.map(
+                x => x.target
+            )
+        )].slice(0,8);
+
+
+    const width = 420;
+    const height = 260;
+
+    const centerX = 210;
+    const centerY = 130;
+
+
+    let svg = '';
+
+
+    sources.forEach(
+        (source,i) => {
+
+            const angle =
+                i /
+                Math.max(
+                    sources.length,
+                    1
+                ) *
+                Math.PI *
+                2;
+
+            const x =
+                centerX +
+                70 *
+                Math.cos(angle);
+
+            const y =
+                centerY +
+                70 *
+                Math.sin(angle);
+
+
+            svg += `
+
+                <line
+                    x1="${centerX}"
+                    y1="${centerY}"
+                    x2="${x}"
+                    y2="${y}"
+                    stroke="#22d3ee"
+                    stroke-opacity=".45"
+                />
+
+                <circle
+                    cx="${x}"
+                    cy="${y}"
+                    r="9"
+                    fill="${C1}"
+                    class="pu"
+                />
+
+            `;
+
+        }
+    );
+
+
+    targets.forEach(
+        (target,i) => {
+
+            const angle =
+                i /
+                Math.max(
+                    targets.length,
+                    1
+                ) *
+                Math.PI *
+                2;
+
+            const x =
+                centerX +
+                160 *
+                Math.cos(angle);
+
+            const y =
+                centerY +
+                100 *
+                Math.sin(angle);
+
+
+            const source =
+                sources[i %
+                    Math.max(
+                        sources.length,
+                        1
+                    )
+                ];
+
+
+            const sourceIndex =
+                sources.indexOf(
+                    source
+                );
+
+
+            const sourceAngle =
+                sourceIndex /
+                Math.max(
+                    sources.length,
+                    1
+                ) *
+                Math.PI *
+                2;
+
+
+            const sx =
+                centerX +
+                70 *
+                Math.cos(sourceAngle);
+
+            const sy =
+                centerY +
+                70 *
+                Math.sin(sourceAngle);
+
+
+            svg += `
+
+                <line
+                    x1="${sx}"
+                    y1="${sy}"
+                    x2="${x}"
+                    y2="${y}"
+                    stroke="#38bdf8"
+                    stroke-opacity=".35"
+                />
+
+                <circle
+                    cx="${x}"
+                    cy="${y}"
+                    r="6"
+                    fill="${i%2 ? C3 : C4}"
+                    class="pu"
+                    style="
+                        animation-delay:${i*.12}s
+                    "
+                />
+
+            `;
+
+        }
+    );
+
+
+    svg += `
+
+        <circle
+            cx="${centerX}"
+            cy="${centerY}"
+            r="20"
+            fill="#0891b2"
+            stroke="#67e8f9"
+            stroke-width="3"
+            class="pu"
+        />
+
+    `;
+
+
+    return `
+        <svg
+            viewBox="0 0 ${width} ${height}"
+            class="w-full"
+        >
+            ${svg}
+        </svg>
+    `;
+}
+
+
+/* =========================================================
+   TREND
+========================================================= */
+
+function renderTrend(
+    analytics,
+    report
+){
+
+    const total =
+        Number(
+            analytics?.overview?.total_posts ||
+            report.rows ||
+            0
+        );
+
+
+    const topicCount =
+        analytics?.topics?.topics?.length || 0;
+
+
+    const influenceCount =
+        analytics?.influence?.edges?.length || 0;
+
+
+    // Overall Activity Trend only appears when a date / time
+    // column is mapped and its values could be read
+    const hasTimeColumn =
+        Boolean(analytics?.timeline);
+
+
+    const content =
+
+        hdr(
+            'Trend Analysis',
+            'Track how conversations evolve across the dataset',
+            'trend'
+        )
+
+        +
+
+        grid(
+            'grid-cols-2 lg:grid-cols-4 items-stretch',
+
+            kp(
+                'message',
+                'Total Posts',
+                total,
+                '',
+                '↑ Analyzed records',
+                C4
+            ),
+
+            kp(
+                'calendar',
+                'Topics',
+                topicCount,
+                '',
+                topicCount
+                    ? '↑ Topics detected'
+                    : '— No topic mapping',
+                C3
+            ),
+
+            kp(
+                'flame',
+                'Connections',
+                influenceCount,
+                '',
+                influenceCount
+                    ? '↑ Network links'
+                    : '— No network mapping',
+                C2
+            ),
+
+            kp(
+                'user',
+                'Users',
+                analytics?.overview?.total_users || 0,
+                '',
+                analytics?.overview?.total_users
+                    ? '↑ Unique users'
+                    : '— Not mapped',
+                C5
+            )
+
+        )
+
+        +
+
+        grid(
+            hasTimeColumn
+                ? 'lg:grid-cols-2'
+                : 'lg:grid-cols-1',
+
+            (
+                hasTimeColumn
+                    ? pn(
+                        'Overall Activity Trend',
+                        activityChartHTML()
+                    )
+                    : ''
+            ),
+
+            pn(
+                'Activity Summary',
+
+                `
+                <div
+                    class="space-y-3
+                           text-xs"
+                >
+
+                    <div
+                        class="flex
+                               justify-between"
+                    >
+                        <span
+                            class="text-[var(--mut)]"
+                        >
+                            Dataset size
+                        </span>
+
+                        <b>
+                            ${formatNumber(total)}
+                        </b>
+                    </div>
+
+                    <div
+                        class="flex
+                               justify-between"
+                    >
+                        <span
+                            class="text-[var(--mut)]"
+                        >
+                            Topics detected
+                        </span>
+
+                        <b>
+                            ${formatNumber(topicCount)}
+                        </b>
+                    </div>
+
+                    <div
+                        class="flex
+                               justify-between"
+                    >
+                        <span
+                            class="text-[var(--mut)]"
+                        >
+                            Network connections
+                        </span>
+
+                        <b>
+                            ${formatNumber(
+                                influenceCount
+                            )}
+                        </b>
+                    </div>
+
+                </div>
+                `
+            )
+
+        );
+
+
+    $('trend').innerHTML =
+        sectionHTML(
+            'trend',
+            'Trend',
+            content
+        ).replace(
+            /^<section[^>]*>|<\/section>$/g,
+            ''
+        );
+
+}
+
+
+/* =========================================================
+   SECTION VISIBILITY
+========================================================= */
+
+function updateSectionVisibility(
+    mapping,
+    analytics
+){
+
+    const rules = {
+
+        demographic:
+            !!analytics.demographics,
+
+        topic:
+            !!analytics.topics,
+
+        influence:
+            !!analytics.influence
+
+    };
+
+
+    Object.entries(rules).forEach(
+        ([id,visible]) => {
+
+            const section =
+                $(id);
+
+            if(!section) return;
+
+            section.classList.toggle(
+                'hidden-section',
+                !visible
+            );
+
+        }
+    );
+
+
+    if($('upload')){$('upload')
+            .classList.add(
+                'hidden-section'
+            );
+    }
+
+
+    rebuildDots();
+
+}
+
+
+function percentage(
+    value,
+    total
+){
+
+    if(!total){
+        return 0;
+    }
+
+    return Number(
+        (
+            value /
+            total *
+            100
+        ).toFixed(2)
+    );
+
+}
+
+
+/* =========================================================
+   SAVED REPORTS
+========================================================= */
+
+async function loadReports(){
+
+    const modal =
+        $('reports-modal');
+
+    const list =
+        $('reports-list');
+
+
+    modal.classList.remove(
+        'hidden'
+    );
+
+
+    list.innerHTML = `
+
+        <div
+            class="text-center
+                   py-10
+                   text-cyan-400"
+        >
+            Loading saved reports...
+        </div>
+
+    `;
+
+
+    try{
+
+        const response =
+            await fetch(
+                '/api/reports',
+                {
+                    headers: {
+                        'session-id': getSessionId()
+                    }
+                }
+            );
+
+
+        const reports =
+            await response.json();
+
+
+        if(!response.ok){
+
+            throw new Error(
+                reports.detail ||
+                'Could not load reports.'
+            );
+
+        }
+
+
+        if(
+            !Array.isArray(reports) ||
+            reports.length === 0
+        ){
+
+            list.innerHTML = `
+
+                <div
+                    class="text-center
+                           py-10
+                           text-slate-400
+                           italic"
+                >
+                    No reports have been saved yet.
+                    Analyze a CSV to create a report.
+                </div>
+
+            `;
+
+            return;
+        }
+
+
+        list.innerHTML =
+            reports
+                .slice()
+                .reverse()
+                .map(
+                    report => `
+
+                    <div
+                        class="pn
+                               border
+                               border-cyan-900/40
+                               p-5 rounded-xl
+                               bg-[#0a1b2d]/50"
+                    >
+
+                        <div
+                            class="report-row"
+                        >
+
+                            <div>
+
+                                <h3
+                                    class="text-lg
+                                           font-bold
+                                           text-cyan-200"
+                                >
+                                    ${escapeHtml(
+                                        report.filename
+                                    )}
+                                </h3>
+
+                                <p
+                                    class="text-xs
+                                           text-[var(--mut)]
+                                           mt-1"
+                                >
+                                    ${formatNumber(
+                                        report.rows
+                                    )}
+                                    rows
+                                </p>
+
+                            </div>
+
+
+                            <button
+                                class="btn text-xs"
+                                onclick="viewReport('${escapeJs(
+                                    report.id
+                                )}')"
+                            >
+                                ${I('eye',15)}
+                                View Report
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    `
+                ).join('');
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        list.innerHTML = `
+
+            <div
+                class="text-center
+                       py-10
+                       text-red-400"
+            >
+                Cannot connect to FastAPI backend.
+                Make sure the server is running.
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+function escapeJs(value){
+
+    return String(value ?? '')
+        .replace(/\\/g,'\\\\')
+        .replace(/'/g,"\\'")
+        .replace(/\n/g,'\\n')
+        .replace(/\r/g,'\\r');
+
+}
+
+
+/* =========================================================
+   VIEW SAVED REPORT
+========================================================= */
+
+async function viewReport(reportId){
+
+    try{
+
+        toast(
+            'Loading report...'
+        );
+
+
+        const response =
+            await fetch(
+                `/api/reports/${encodeURIComponent(
+                    reportId
+                )}`,
+                {
+                    headers: {
+                        'session-id': getSessionId()
+                    }
+                }
+            );
+
+
+        const report =
+            await response.json();
+
+
+        if(!response.ok){
+
+            throw new Error(
+                report.detail ||
+                'Report could not be loaded.'
+            );
+
+        }
+
+
+        $('reports-modal')
+            .classList.add(
+                'hidden'
+            );
+
+
+        renderReportDashboard(
+            report
+        );
+
+
+        window.scrollTo(
+            {
+                top:0,
+                behavior:'smooth'
+            }
+        );
+
+
+        toast(
+            'Report loaded ✓'
+        );
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        toast(
+            error.message ||
+            'Could not load report.'
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   DOWNLOAD PDF REPORT
+========================================================= */
+
+async function downloadCurrentReportPDF(){
+
+    if(!currentReportId){
+
+        toast(
+            'Please open a report first.'
+        );
+
+        return;
+    }
+
+
+    const button =
+        $('downloadPdfHeaderBtn');
+
+
+    try{
+
+        if(button){
+
+            button.disabled = true;
+
+            button.innerHTML =
+                `${I('file',15)} Generating PDF...`;
+
+        }
+
+
+        const response =
+            await fetch(
+                `/api/reports/${encodeURIComponent(
+                    currentReportId
+                )}/pdf`,
+                {
+                    headers: {
+                        'session-id': getSessionId()
+                    }
+                }
+            );
+
+
+        if(!response.ok){
+
+            let message =
+                'Could not generate PDF.';
+
+            try{
+
+                const errorData =
+                    await response.json();
+
+                if(errorData.detail){
+
+                    message =
+                        errorData.detail;
+
+                }
+
+            }
+            catch(e){}
+
+            throw new Error(
+                message
+            );
+
+        }
+
+
+        const blob =
+            await response.blob();
+
+
+        const url =
+            window.URL.createObjectURL(
+                blob
+            );
+
+
+        const link =
+            document.createElement('a');
+
+
+        link.href = url;
+
+
+        link.download =
+            'SocialPulse_AI_Report.pdf';
+
+
+        document.body.appendChild(
+            link
+        );
+
+
+        link.click();
+
+
+        link.remove();
+
+
+        window.URL.revokeObjectURL(
+            url
+        );
+
+
+        toast(
+            'PDF downloaded ✓'
+        );
+
+    }
+    catch(error){
+
+        console.error(
+            'PDF download failed:',
+            error
+        );
+
+
+        toast(
+            error.message ||
+            'PDF generation failed.'
+        );
+
+    }
+    finally{
+
+        if(button){
+
+            button.disabled = false;
+
+            button.innerHTML =
+                `${I('file',15)} Download PDF Report`;
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   CLOSE REPORTS
+========================================================= */
+
+function closeReports(){
+
+    $('reports-modal')
+        .classList.add(
+            'hidden'
+        );
+
+}
+
+
+/* =========================================================
+   RETURN TO UPLOAD
+========================================================= */
+
+function showUploadSection(){
+
+    const upload =
+        $('upload');
+
+    if(!upload){
+        return;
+    }
+
+
+    upload.classList.remove(
+        'hidden-section'
+    );
+
+
+    window.setTimeout(
+        () => {
+
+            upload.scrollIntoView(
+                {
+                    behavior:'smooth',
+                    block:'start'
+                }
+            );
+
+        },
+        50
+    );
+
+}
+
+
+/* =========================================================
+   SAMPLE
+========================================================= */
+
+function sample(){
+
+    toast(
+        'Please upload your CSV to run real AI analysis.'
+    );
+
+}
+
+
+/* =========================================================
+   LOADER
+========================================================= */
+
+window.addEventListener(
+    'DOMContentLoaded', 
+    () => {
+
+        const loader = $('sp-loader');
+        if(!loader){
+            return;
+        }
+
+        loader.classList.add('sp-loader-hide');
+
+       
+        setTimeout(
+            () => {
+                if(loader){
+                    loader.remove();
+                }
+            },
+            250 
+        );
+
+    }
+);
+
+</script>
+
+</body>
+</html>
